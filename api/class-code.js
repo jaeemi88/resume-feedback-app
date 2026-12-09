@@ -61,7 +61,7 @@ function readBody(req) {
   try { return JSON.parse(req.body || '{}'); } catch (e) { return {}; }
 }
 // 특강 질문 유형 (2026-10-24) — 모의면접은 질문 유형 id(강사가 만든 유형 포함), 자소서는 정해진 문항 유형 중 하나
-const RESUME_QTYPES = ['성장과정', '성격장단점', '지원동기', '협업갈등', '도전경험', '실패경험', '경력활동', '입사후포부', '에세이'];
+const RESUME_QTYPES = ['성장과정', '성격장단점', '지원동기', '지원동기포부', '협업갈등', '도전경험', '실패경험', '경력활동', '입사후포부', '에세이'];
 function cleanOnly(o) {
   o = o && typeof o === 'object' ? o : {};
   const iv = String(o.interview || '').trim();
