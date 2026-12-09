@@ -53,6 +53,7 @@ textarea:focus{outline:none;border-color:var(--ink)}
 .tone small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
 .self{border:1.5px dashed var(--line);border-radius:14px;padding:14px 16px;font-size:14px}
 .self b{display:block;margin-bottom:4px}
+.tone b .ic,.self b .ic{vertical-align:-3px;margin-right:5px}
 .cta{background:var(--ink);color:#fff;border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;gap:10px}
 .cta h2{margin:0;font-size:20px;font-weight:900;letter-spacing:-0.4px;line-height:1.4}
 .cta p{margin:0;font-size:14px;color:#C8CEE0}
@@ -141,8 +142,8 @@ function run(){
     :`<div class="score good"><b>상투어가 보이지 않아요</b><p>좋아요. 이제 아래 셀프 체크로 한 번 더 확인해 보세요.</p></div>`)
    +`<div class="paper">${html}</div>`
    +(n?`<ul class="list">${uniq.map((h,i)=>`<li><div class="w"><span>${i+1}</span>「${esc(h.w)}」</div>${h.alt.length?`<div class="alt">이렇게 바꿔 보세요 → ${h.alt.map(a=>'<em>'+esc(a)+'</em>').join(' / ')}</div>`:''}</li>`).join('')}</ul>`:'')
-   +(uni?`<div class="tone"><b>📏 문장 길이가 너무 고르게 이어져요.</b> 소리 내어 읽어 보고, 짧은 문장이나 그때 들은 한마디를 섞으면 내 말투가 살아나요.<small>참고용 안내예요 · AI 탐지기 판정이 아니에요</small></div>`:'')
-   +`<div class="self"><b>✅ 셀프 체크: 회사 이름을 바꿔 읽어 보세요</b>지원한 회사 이름을 다른 회사로 바꿔 읽어도 말이 된다면, 아직 내 이야기가 아니에요. 그 회사만의 사업·제도 이름 하나를 넣어 보세요.</div>`;
+   +(uni?`<div class="tone"><b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg>문장 길이가 너무 고르게 이어져요.</b> 소리 내어 읽어 보고, 짧은 문장이나 그때 들은 한마디를 섞으면 내 말투가 살아나요.<small>참고용 안내예요 · AI 탐지기 판정이 아니에요</small></div>`:'')
+   +`<div class="self"><b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>셀프 체크: 회사 이름을 바꿔 읽어 보세요</b>지원한 회사 이름을 다른 회사로 바꿔 읽어도 말이 된다면, 아직 내 이야기가 아니에요. 그 회사만의 사업·제도 이름 하나를 넣어 보세요.</div>`;
   R.scrollIntoView({behavior:'smooth',block:'start'});
 }
 </script>
