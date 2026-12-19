@@ -84,7 +84,7 @@ const daysOf = (raw, product) => { const n = parseInt(raw, 10); return n >= 1 &&
 export const RESUME_APP_URL = 'https://resume-feedback-app-phi.vercel.app/';
 export const INTERVIEW_APP_URL = 'https://moa-interview-app.vercel.app/';
 
-export const RESUME_ITEMS = ['성장과정', '성격장단점', '지원동기', '협업갈등', '도전경험', '실패경험', '경력활동', '입사후포부'];
+export const RESUME_ITEMS = ['성장과정', '성격장단점', '지원동기', '직무역량', '협업갈등', '도전경험', '실패경험', '경력활동', '입사후포부'];
 const PRODUCTS = { resume: '자소서 첨삭', interview: '모의면접', set: '세트(자소서→면접)' };
 
 function checkAdmin(pw) {

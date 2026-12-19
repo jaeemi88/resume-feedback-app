@@ -1362,7 +1362,7 @@ function initClicheManager(box, masterPw) {
 // 삭제(사용 중지)된 강사 코드인지 확인 — 확인에 실패하면 막지 않고 통과시킴
 // ----------  개인 고객 코드 관리 (원장님 · 2026-10-01) ----------
 // 네이버 예약 고객마다 입장 코드 발급 → 링크 복사해서 보내기. 강사 명단과는 따로 저장돼요.
-const CLIENT_ITEM_LABELS = { 성장과정: '성장과정', 성격장단점: '성격 장단점', 지원동기: '지원동기', 지원동기포부: '지원동기 및 입사 후 포부', 협업갈등: '협업·갈등', 도전경험: '도전·성과', 실패경험: '실패 경험', 경력활동: '경력·활동', 입사후포부: '입사 후 포부', 에세이: '에세이' };
+const CLIENT_ITEM_LABELS = { 성장과정: '성장과정', 성격장단점: '성격 장단점', 지원동기: '지원동기', 지원동기포부: '지원동기 및 입사 후 포부', 직무역량: '직무역량', 협업갈등: '협업·갈등', 도전경험: '도전·성과', 실패경험: '실패 경험', 경력활동: '경력·활동', 입사후포부: '입사 후 포부', 에세이: '에세이' };
 
 function initClientManager(box, masterPw) {
   let LIST = [], PRESETS = [];
@@ -1789,6 +1789,7 @@ const QUESTION_EXAMPLES = {
   '성격장단점': '예) 본인 성격의 장점과 단점, 단점을 보완하기 위한 노력을 서술하시오.',
   '지원동기': '예) 지원 동기를 본인의 경험과 연결하여 서술하시오. (500자 이내)',
   '지원동기포부': '예) 지원 동기와 입사 후 포부를 서술하시오. (700자 이내)',
+  '직무역량': '예) 지원 직무에 필요한 역량과, 그 역량을 기르기 위해 노력한 경험을 서술하시오. (500자 이내)',
   '협업갈등': '예) 팀 프로젝트에서 갈등을 해결했던 경험을 서술하시오.',
   '도전경험': '예) 가장 도전적이었던 경험과 그 결과를 서술하시오.',
   '실패경험': '예) 실패했던 경험과 그로부터 배운 점을 서술하시오.',
@@ -1848,6 +1849,43 @@ const MOTIVE_ASPIRATION_GUIDE = `
 4) 지원동기 부분: "안정적이라서", "성장 가능성이 커서"처럼 어느 회사에 내도 통하는 동기는 약한 답으로 본다. 이 회사·이 직무여야 하는 이유 1개와 본인이 준비한 근거(경험·자격)가 있는지 본다.
 5) 포부 부분: "열심히 하겠다", "최고의 인재가 되겠다" 같은 막연한 다짐은 짚는다. 분량이 짧은 통합 문항이므로 입사 후 1년 안에 익힐 업무(또는 취득할 자격)와 그 뒤 맡고 싶은 역할 1개로 구체화되었는지 본다. 근거 없이 "임원이 되겠다"는 표현이나 이직·창업을 떠올리게 하는 표현은 결격 신호가 될 수 있으므로 부드럽게 짚는다.
 6) 사실 확인 원칙(가장 중요): 학생 답변에 나오지 않은 지원사의 제도명·직급명·사업명·수치를 절대 지어내지 않는다. 다듬은 문장에는 {{신입 직무교육 과정}}처럼 실제 이름으로 단정하지 않는 일반 표현의 {{ }} 예시로 채우고, 개선점에서 채용공고·회사 홈페이지에서 실제 이름을 확인해 바꾸도록 안내한다.`;
+
+// ---------- 직무역량 문항 (2026-12-19 추가) ----------
+// 학생이 고른 전공(첨삭 기준)에 따라 역량 칩이 달라짐. 목록에 없는 전공은 '공통'을 보여 줌.
+const COMPETENCY_CHIPS = {
+  물리치료과: ['환자 공감·설명력', '해부·운동학 지식', '치료 기록 정확성', '체력·자기관리', '다직종 협업'],
+  사회복지과: ['공감·경청', '사례관리', '기록·문서작성', '자원 연계', '윤리·비밀보장'],
+  기계과: ['도면 해독', '설비·공구 다루기', '품질·안전 의식', '문제 해결', '꼼꼼함'],
+  정밀기계: ['정밀 측정(마이크로미터·3차원 측정기)', '도면 해독·공차 이해', 'CNC·MCT 가공', '품질 관리', '꼼꼼함·집중력', '안전 의식'],
+  항공서비스과: ['고객 응대', '안전 의식', '팀워크', '위기 대처', '외국어 소통', '서비스 마인드'],
+  사무행정과: ['문서작성·OA', '일정·기한 관리', '정확성', '민원 응대', '협업'],
+  세무회계계열: ['숫자 정확성', '회계·세무 지식', '확인·검토 습관', '정보 보안', '기한 관리'],
+  방위산업: ['보안 의식', '품질·규정 준수', '기술 이해', '책임감', '협업'],
+  직업상담사: ['상담·경청', '직업정보 분석', '프로그램 운영', '기록 관리', '공감'],
+  현장실무직: ['안전 수칙 준수', '성실·근태', '체력', '손기술·장비 다루기', '협업'],
+  공통: ['의사소통', '협업', '문제 해결', '책임감', '도전정신', '분석력', '고객 지향', '자기계발']
+};
+const COMPETENCY_MAX = 2;
+// 전공 이름 → 역량 목록 (정확히 같은 이름 먼저, 그다음 긴 이름부터 포함 여부 — '정밀기계'가 '기계과'로 잡히지 않게)
+function competencyListFor(presetName) {
+  const n = String(presetName || '').replace(/\s/g, '');
+  if (COMPETENCY_CHIPS[n]) return { key: n, list: COMPETENCY_CHIPS[n] };
+  const keys = Object.keys(COMPETENCY_CHIPS).filter(k => k !== '공통').sort((a, b) => b.length - a.length);
+  const hit = keys.find(k => n.includes(k) || n.includes(k.replace(/과$|계열$/, '')));
+  return hit ? { key: hit, list: COMPETENCY_CHIPS[hit] } : { key: '공통', list: COMPETENCY_CHIPS.공통 };
+}
+TYPE_GUIDES.직무역량 = `
+
+■ 직무역량 문항 특화 기준 (이 문항에 반드시 반영)
+1) 역량 → 증거: 역량 이름("소통 능력이 뛰어납니다")만 있고 그 역량이 드러난 실제 장면·행동·결과가 없으면 개선점 첫머리에서 짚는다.
+2) 장면 하나: 여러 경험을 나열하기보다 장면 1개를 STAR(상황·과제·행동·결과)로 깊게 쓰게 한다.
+3) 직무 언어: 지원 직무에서 실제로 쓰는 업무·장비·자격 이름으로 연결되는지 본다. 결과는 가능하면 숫자로 쓰게 안내한다.
+4) 마무리: 그 역량이 입사 후 어떤 업무에서 쓰일지 한 문장으로 이어지는지 본다.`;
+function competencyExtra(it) {
+  const c = (it && Array.isArray(it.competencies)) ? it.competencies.filter(Boolean) : [];
+  if (it.questionType !== '직무역량' || !c.length) return '';
+  return `\n5) 학생이 이 답변으로 보여주려고 고른 역량: ${c.join(', ')}. 이 역량이 답변의 장면·행동·결과로 실제 드러났는지 역량별로 짚고, 다듬은 문장도 이 역량이 분명히 보이도록 쓴다. 드러나지 않은 역량은 개선점에서 어떤 장면을 더하면 좋을지 안내한다.`;
+}
 
 function aspirationExtra(questionType, company) {
   if (questionType === '지원동기포부') {
@@ -2012,7 +2050,7 @@ const RESUME_SHORT_URL = 'https://go.jinromoa.co.kr/'; // 고객에게 보내는
 
 // 특강 문항 유형 (2026-10-24): 허브 입장 코드에 문항 유형을 정해 두면 그 QR로 들어온 학생 주소에 ?qt=유형 이 붙음
 //   → 문항 유형을 그 하나로 고정. 유료 고객은 상품에 정해진 유형(CLIENT.items)을 그대로 따름
-const RESUME_QTYPES = ['성장과정', '성격장단점', '지원동기', '지원동기포부', '협업갈등', '도전경험', '실패경험', '경력활동', '입사후포부', '에세이'];
+const RESUME_QTYPES = ['성장과정', '성격장단점', '지원동기', '지원동기포부', '직무역량', '협업갈등', '도전경험', '실패경험', '경력활동', '입사후포부', '에세이'];
 function classQt() {
   if (CLIENT) return '';
   const v = new URLSearchParams(location.search).get('qt') || '';
@@ -2065,7 +2103,8 @@ function clientCollectResume() {
       question: b.querySelector('.item-question').value,
       answer: b.querySelector('.item-answer').value,
       selfIntent: b.querySelector('.item-selfIntent').value,
-      prevAnswer: b.querySelector('.item-prevAnswer').value
+      prevAnswer: b.querySelector('.item-prevAnswer').value,
+      competencies: blockCompetencies(b)
     }))
   };
 }
@@ -2363,10 +2402,45 @@ function fillItemBlocks(items) {
     const put = (cls, val) => { const el = b.querySelector(cls); el.value = val || ''; el.dispatchEvent(new Event('input', { bubbles: true })); };
     put('.item-question', it.question); put('.item-answer', it.answer);
     put('.item-selfIntent', it.selfIntent); put('.item-prevAnswer', it.prevAnswer);
+    if (Array.isArray(it.competencies)) { b.dataset.comps = it.competencies.join('|'); renderCompetencyChips(b); }
     if ((document.getElementById('docTypeSelect') || {}).value === 'cv') b.dataset.cvOpen = '1';
   });
   const first = filledItemBlocks()[0];
   refreshItemTabs(first ? first.dataset.type : '');
+}
+// 직무역량 칩 (2026-12-19)
+function blockCompetencies(b) { return (b.dataset.comps || '').split('|').filter(Boolean); }
+function currentCompetencyList() {
+  const sel = document.getElementById('presetSelect');
+  const opt = sel && sel.selectedOptions && sel.selectedOptions[0];
+  const presetName = opt ? opt.textContent.trim() : '';
+  return Object.assign({ presetName }, competencyListFor(presetName));
+}
+// 제출용: 지금 전공 목록에 있는 것만 (전공 목록이 늦게 불러와져도 고른 칩을 잃지 않도록 저장값은 그대로 둠)
+function pickedCompetencies(b) { const { list } = currentCompetencyList(); return blockCompetencies(b).filter(c => list.includes(c)); }
+function renderCompetencyChips(b) {
+  const box = b.querySelector('.comp-box');
+  if (!box) return;
+  if (b.dataset.type !== '직무역량') { box.style.display = 'none'; return; }
+  box.style.display = '';
+  const { presetName, key, list } = currentCompetencyList();
+  box.querySelector('.comp-src').textContent = key === '공통'
+    ? '고른 전공에 맞춘 목록이 없어 공통 역량을 보여 드려요.'
+    : `고른 전공(${presetName})에 맞춘 역량이에요. 전공을 바꾸면 목록도 바뀌어요.`;
+  let picked = blockCompetencies(b).filter(c => list.includes(c));
+  const wrap = box.querySelector('.comp-chips');
+  wrap.innerHTML = list.map(c => `<button type="button" class="moa-chip comp-chip" aria-pressed="${picked.includes(c)}" data-c="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+  wrap.querySelectorAll('.comp-chip').forEach(btn => btn.addEventListener('click', () => {
+    const c = btn.dataset.c;
+    picked = blockCompetencies(b).filter(x => list.includes(x));
+    if (picked.includes(c)) picked = picked.filter(x => x !== c);
+    else if (picked.length >= COMPETENCY_MAX) { alert(`역량은 ${COMPETENCY_MAX}개까지 고를 수 있어요. 바꾸려면 고른 칩을 한 번 더 눌러 빼 주세요.`); return; }
+    else picked.push(c);
+    b.dataset.comps = picked.join('|');
+    wrap.querySelectorAll('.comp-chip').forEach(x => x.setAttribute('aria-pressed', String(picked.includes(x.dataset.c))));
+    b.dispatchEvent(new Event('change', { bubbles: true })); // 유료 고객 자동 저장
+    if (typeof stuDraftSave === 'function') stuDraftSave();
+  }));
 }
 function refreshItemTabs(showType) {
   const tabs = document.getElementById('itemTypeTabs');
@@ -2491,6 +2565,11 @@ const SCAFFOLDS = {
     { label: '3. 준비한 것', q: '그 일을 위해 해온 것은?', hint: '자격증·실습·경험 이름을 그대로' },
     { label: '4. 첫 1년', q: '입사 후 1년 안에 꼭 익히고 싶은 업무는?', hint: '맡고 싶은 실제 부서명·업무명 (예: 결산 보조, 객실서비스팀)' },
     { label: '5. 3~5년 뒤', q: '그 뒤 맡고 싶은 역할과 회사에 줄 도움은?', hint: '"열심히" 대신 맡을 일로' } ] },
+  직무역량: { rows: [
+    { label: '1. 보여줄 역량', q: '위에서 고른 역량을 한 줄로 말하면?', hint: '예: "숫자를 두 번 확인하는 정확성"' },
+    { label: '2. 드러난 장면', q: '그 역량을 실제로 쓴 순간은?', hint: '실습·수업·아르바이트·자격증 준비 등, 활동 이름을 함께', warn: '장면은 하나만 골라 자세히' },
+    { label: '3. 내가 한 행동', q: '그때 내가 직접 한 일은?', hint: '동사로 적기: 측정했다, 기록했다, 다시 확인했다' },
+    { label: '4. 결과와 직무 연결', q: '어떤 결과가 났고, 지원하는 일에서 어떻게 쓰일까요?', hint: '숫자로 적을 수 있으면 적기 (예: 불량 3건 → 0건)' } ] },
   에세이: { rows: [
     { label: '1. 문항이 묻는 것', q: '이 문항이 나에게 묻는 것을 한 줄로 바꾸면?', hint: '예: "나에게 영향을 준 책과 그 이유"' },
     { label: '2. 나의 답', q: '그 질문에 대한 내 답을 한 문장으로?', hint: '이 글 전체의 핵심 메시지가 돼요' },
@@ -2680,6 +2759,7 @@ function itemBlockHtml(id) {
           <option value="성격장단점" data-fw="PREP">성격의 장단점</option>
           <option value="지원동기" data-fw="PREP">지원동기</option>
           <option value="지원동기포부" data-fw="PREP">지원동기 및 입사 후 포부</option>
+          <option value="직무역량" data-fw="STAR">직무역량</option>
           <option value="협업갈등" data-fw="STAR">협업·갈등 경험</option>
           <option value="도전경험" data-fw="STAR">도전·성과 경험</option>
           <option value="실패경험" data-fw="STAR-L">실패 경험</option>
@@ -2687,6 +2767,11 @@ function itemBlockHtml(id) {
           <option value="입사후포부" data-fw="PREP">입사 후 포부</option>
           <option value="에세이" data-fw="PREP">에세이(자유 문항)</option>
         </select>
+      </div>
+      <div class="comp-box" data-item-id="${id}" style="display:none;background:var(--navy-light);border-radius:10px;padding:12px 14px;margin:0 0 12px">
+        <div style="font-weight:700;font-size:14px;margin-bottom:2px">이 답변으로 보여줄 역량 <span style="font-weight:400;color:var(--muted);font-size:12px">— ${COMPETENCY_MAX}개까지 골라 주세요</span></div>
+        <div class="comp-src" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+        <div class="comp-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
       </div>
       <label class="item-question-label">자소서 문항</label>
       <div class="item-q-hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:-2px 0 6px"></div>
@@ -2751,6 +2836,7 @@ function wireItemBlock(id, docTypeSelect) {
 
   block.querySelector('.item-remove-btn').addEventListener('click', () => {
     if (blockFilled(block) && !confirm('이 칸에 쓴 문항과 답변을 지울까요? 지우면 제출에서 빠져요.')) return;
+    block.dataset.comps = ''; if (block.dataset.type === '직무역량') renderCompetencyChips(block);
     block.querySelectorAll('.item-question, .item-answer, .item-selfIntent, .item-prevAnswer, .sc-memo').forEach(el => { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); });
     block.dataset.cvOpen = '';
     refreshItemTabs();
@@ -2917,6 +3003,14 @@ async function renderStudentSubmitForm() {
   });
   itemsContainer.addEventListener('input', e => { if (e.target.matches('.item-question, .item-answer')) refreshItemTabs(); });
   refreshItemTabs(typeValues[0] && typeValues[0][0]);
+  // 직무역량 칸: 전공(첨삭 기준)을 바꾸면 역량 칩도 바뀜
+  const renderAllComp = () => document.querySelectorAll('.item-block[data-type="직무역량"]').forEach(renderCompetencyChips);
+  renderAllComp();
+  document.getElementById('presetSelect').addEventListener('change', () => {
+    document.querySelectorAll('.item-block[data-type="직무역량"]').forEach(b => { b.dataset.comps = pickedCompetencies(b).join('|'); });
+    renderAllComp();
+  });
+  window._renderAllComp = renderAllComp;
 
   if (CLIENT) {
     if (CLIENT.job) document.getElementById('jobPostingInput').value = CLIENT.job;
@@ -2975,6 +3069,7 @@ async function renderStudentSubmitForm() {
   } catch (e) {
     presetSelect.innerHTML = `<option value="default">기본</option>`;
   }
+  if (window._renderAllComp) window._renderAllComp();
 
   document.getElementById('submitBtn').addEventListener('click', async () => {
     const studentName = document.getElementById('studentNameInput').value.trim();
@@ -3031,7 +3126,8 @@ async function renderStudentSubmitForm() {
       previousAnswer: b.querySelector('.item-prevAnswer').value.trim(),
       charLimit: extractCharLimit(b.querySelector('.item-question').value),
       hiringType: currentHiringType(),
-      memo: isCv ? [] : collectScaffoldMemo(b, b.querySelector('.item-questionType').value)
+      memo: isCv ? [] : collectScaffoldMemo(b, b.querySelector('.item-questionType').value),
+      competencies: !isCv && b.dataset.type === '직무역량' ? pickedCompetencies(b) : []
     }));
 
     if (rawItems.some(it => !it.question || !it.answer)) {
@@ -3084,7 +3180,7 @@ async function renderStudentSubmitForm() {
           try {
             const aiDraft = await api('/api/feedback', {
               method: 'POST',
-              body: JSON.stringify({ ...it, presetPrompt: (preset ? preset.prompt : '') + aspirationExtra(it.questionType, targetCompany) + resumeBriefExtra(it.questionType, targetCompany), jobPosting, clicheWords: CLICHES.map(c => c.w) })
+              body: JSON.stringify({ ...it, presetPrompt: (preset ? preset.prompt : '') + aspirationExtra(it.questionType, targetCompany) + competencyExtra(it) + resumeBriefExtra(it.questionType, targetCompany), jobPosting, clicheWords: CLICHES.map(c => c.w) })
             });
             AI_DRAFT_KEEP.set(key, aiDraft);
             done++; showProgress();
@@ -3156,6 +3252,7 @@ async function renderStudentSubmitForm() {
   });
   if (CLIENT) clientWireDraft(presetSelect, docTypeSelect);
   else if (STUDENT_DRAFT && STUDENT_DRAFT.presetId && Array.from(presetSelect.options).some(o => o.value === STUDENT_DRAFT.presetId)) presetSelect.value = STUDENT_DRAFT.presetId;
+  if (window._renderAllComp) window._renderAllComp();
 }
 
 // ---------- 추천 프리셋 라이브러리 (v2 · 2026.09) ----------
@@ -3193,6 +3290,15 @@ const PRESET_LIBRARY = [
 - 자격증·CAD·장비 운용은 이름 나열이 아니라 "그래서 무엇을 할 수 있는지"로 바꾸게 한다.
 - "손재주가 좋아서", "대기업이라서" 같은 동기는 감점 요인이므로 직무·제품 이해로 끌어올린다.
 - 교대근무 수용, 공정·부서 간 협업 경험을 긍정적으로 본다.`
+  },
+  {
+    name: '정밀기계',
+    prompt: `■ 정밀기계 특화 기준
+- 마이크로미터·버니어캘리퍼스·3차원 측정기 등 측정 장비를 실제로 다뤄 본 경험과 측정값을 기록·대조한 습관을 높게 평가한다.
+- 도면의 공차·표면거칠기를 이해하고 가공·검사에 반영한 장면이 있는지 본다. 가능하면 공차 범위나 불량 감소를 수치로 쓰게 한다.
+- CNC·MCT 등 장비는 이름 나열이 아니라 "어떤 가공을 몇 번, 어떤 조건으로 해 봤는지"로 바꾸게 한다.
+- 작은 오차도 다시 확인하는 꼼꼼함과 집중력이 실제 사례로 드러나면 높게 평가한다.
+- 현장 안전수칙·장비 점검 습관, 교대근무 수용을 긍정적으로 본다.`
   },
   {
     name: '항공서비스과',
@@ -3643,6 +3749,7 @@ function reviewItemBlockHtml(item, idx, total) {
       ${reviewTrendHtml(d, item)}
       ${reviewRedFlagsHtml(d.redFlags, idx)}
       ${jobMatchHtml(d.jobMatch)}
+      ${Array.isArray(item.competencies) && item.competencies.length ? `<div class="field-block"><div class="fb-label">학생이 고른 직무역량</div><p>${item.competencies.map(escapeHtml).join(' · ')}</p></div>` : ''}
       ${item.selfIntent ? `<div class="field-block"><div class="fb-label">학생 자가진단 — 보여주고 싶었던 점</div><p>${escapeHtml(item.selfIntent)}</p></div>` : ''}
       ${d.intentGapComment ? `<div class="field-block" style="background:var(--warn-bg);padding:10px 12px;border-radius:8px"><div class="fb-label">자가진단 vs 실제 답변 코멘트</div><p>${escapeHtml(d.intentGapComment)}</p></div>` : ''}
       ${item.previousAnswer ? `<div class="field-block"><div class="fb-label">Before → After 비교</div><p style="white-space:pre-wrap;line-height:1.9">${diffHtml(item.previousAnswer, item.answer)}</p>${d.revisionComment ? `<p style="margin-top:8px;font-size:13px;color:var(--navy)"><b>수정 평가:</b> ${escapeHtml(d.revisionComment)}</p>` : ''}</div>` : ''}
